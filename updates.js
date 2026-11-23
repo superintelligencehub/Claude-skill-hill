@@ -1,5 +1,6 @@
 // Журнал обновлений курса. Новые записи добавляются В НАЧАЛО массива.
 window.UPDATES = [
+ {date:"2026-11-23", ru:"Под названием 2045 Academy появилась подпись «Accelerator of Success».", en:"2045 Academy now carries the tagline “Accelerator of Success” under its name."},
  {date:"2026-11-23", ru:"Уровень 3, ступень «Работа на компьютере»: computer use (бета) теперь доступен на тарифах Team и Enterprise — как он включается и о чём помнить для безопасности.", en:"Level 3, “Working on your computer”: computer use (beta) is now available on Team and Enterprise plans — how it is turned on and what to keep in mind for safety."},
  {date:"2026-11-16", ru:"Новая иконка приложения 2045 Academy.", en:"New 2045 Academy app icon."},
  {date:"2026-11-16", ru:"Курс теперь про ИИ в целом: навыки подходят для Claude, ChatGPT, Gemini и других. Практикуемся на Claude, а его особые функции (Claude Code, API, навыки, агенты) остались с названиями.", en:"The course is now about AI in general: the skills work with Claude, ChatGPT, Gemini and others. We practise on Claude, and its specific features (Claude Code, the API, skills, agents) keep their names."},
