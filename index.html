@@ -396,6 +396,17 @@ const KEY="skillhill_v2";
 let S={done:[],quiz:[],days:[],xp:0,profile:null,lang:null,built:false,badges:[]};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)S={...S,...o};
  else{const old=JSON.parse(localStorage.getItem("skillhill_done")||"[]");S.done=old;S.xp=old.length*50}}catch(e){}
+/* progress carried over from the old address (superinteligencehub.github.io) */
+let IMPORTED=false;
+try{const m=location.hash.match(/[#&]import=([A-Za-z0-9_-]+)/);
+ if(m){const b=m[1].replace(/-/g,"+").replace(/_/g,"/");
+  const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b+"===".slice((b.length+3)%4)),c=>c.charCodeAt(0))));
+  if(o&&typeof o==="object"){const u=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
+   S.done=u(S.done,o.done);S.quiz=u(S.quiz,o.quiz);S.days=u(S.days,o.days);S.badges=u(S.badges,o.badges);
+   S.xp=Math.max(S.xp||0,o.xp||0);if(!S.profile&&o.profile)S.profile=o.profile;if(!S.lang&&o.lang)S.lang=o.lang;if(o.built)S.built=true;
+   for(const k in o)if(!(k in S))S[k]=o[k];
+   localStorage.setItem(KEY,JSON.stringify(S));IMPORTED=true}
+  history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
 if(!S.lang)S.lang=(navigator.language||"ru").toLowerCase().startsWith("ru")?"ru":"en";
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const L=()=>S.lang==="en"?window.LEVELS_EN:window.LEVELS_RU;
@@ -691,5 +702,6 @@ function applyLang(){renderInstall();document.documentElement.lang=S.lang;$$("na
 /* запуск приложения — в конце plus.js */
 </script>
 <script src="plus.js"></script>
+<script>if(IMPORTED)setTimeout(()=>toast(S.lang==="en"?"Your progress has been moved to the new address ✓":"Ваш прогресс перенесён на новый адрес ✓"),900)</script>
 </body>
 </html>
