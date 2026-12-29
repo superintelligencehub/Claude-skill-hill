@@ -14,8 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="2045 Academy">
 <meta property="og:title" content="2045 Academy">
 <meta property="og:description" content="Master the age of superintelligence. AI skills for the future of work — бесплатно.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono&family=Great+Vibes&family=Marck+Script&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: приложение с нижней навигацией — Путь / Промпты / Конструктор / Профиль; ступень и онбординг — листы поверх */
 :root{
@@ -136,6 +135,10 @@ textarea{min-height:76px;resize:vertical}
 .badge.on{border-color:var(--done);background:var(--done-soft)}
 canvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
 .row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.deep{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.deep h4{margin:0 0 4px;font-size:16px}.deep p{margin:0 0 14px}.deep p:last-child{margin:0}
+.deep .ex{background:var(--accent-soft);border-radius:14px;padding:12px 14px}
+.legal{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}.legal a{color:var(--accent);font-weight:600}
+.pick[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;animation:up .2s ease;max-width:90%}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{all:unset;cursor:pointer;padding:7px 14px;font-weight:600;font-size:14px}
@@ -266,6 +269,7 @@ a.copy{margin-top:0}
       <div class="eyebrow" id="certH"></div><div class="levels" id="certLv"></div>
       <canvas id="cert" width="1200" height="840"></canvas>
       <p id="certNote" style="margin:0;color:var(--muted);font-size:14px"></p>
+      <button class="btn ok" id="certEx" hidden></button>
       <div class="row2"><button class="btn" id="certDl"></button><a class="btn ghost" id="certLi" target="_blank" rel="noopener" style="text-decoration:none"></a><button class="btn ghost" id="certSh"></button></div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow" id="nextH"></div><p style="margin:0" id="nextP"></p><a href="https://academy.claude.com" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600" id="nextA"></a></div>
@@ -273,7 +277,8 @@ a.copy{margin-top:0}
     <div class="card" style="display:flex;flex-direction:column;gap:14px">
       <div class="row2" style="justify-content:space-between"><b id="langL"></b><div class="seg" id="langSeg"><button data-l="ru">RU</button><button data-l="en">EN</button></div></div>
       <button class="btn" id="instP" hidden></button>
-      <div class="row2"><button class="btn ghost" id="redo"></button><button class="btn ghost" id="reset"></button></div>
+      <div class="row2"><button class="btn ghost" id="redo"></button><button class="btn ghost" id="reset"></button><button class="btn ghost" id="wipe"></button></div>
+      <div class="legal"><a href="privacy.html" id="lgP"></a><a href="terms.html" id="lgT"></a></div>
       <p style="margin:0;color:var(--muted);font-size:13px" id="disc"></p>
     </div>
   </section>
@@ -300,6 +305,8 @@ a.copy{margin-top:0}
 <script src="tracks.js"></script>
 <script src="spot.js"></script>
 <script src="qr.js"></script>
+<script src="deep.ru.js"></script>
+<script src="deep.en.js"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -335,7 +342,7 @@ ru:{nav:["Путь","Промпты","Практика","Профиль"],pr:["�
  fmt:["Свободный","Список","Таблица","Пошаговый план","Короткий абзац","Письмо"],tone:["Нейтральный","Дружелюбный","Деловой","Простыми словами","Строгий и критичный"],
  bRes:"Ваш запрос",bEmpty:"Начните заполнять поля сверху — запрос появится здесь.",
  meH:"Профиль",meP:"Ваш прогресс, награды и сертификат.",st:["XP","дней подряд","ступеней"],badH:"Награды",certH:"Сертификат",
- certLock:(n,l)=>`Пройдите все ступени уровня «${l}», чтобы получить сертификат. Осталось: ${n}.`,upH:"Что нового в курсе",updTag:"обновлено",newTag:"новое",certPick:"Сертификат за уровень",certOk:"Сертификат готов. Сохраните его или поделитесь.",dl:"Сохранить",share:"Поделиться",
+ certLock:(n,l)=>`Сертификат выдаётся после всех ступеней «${l}» и итогового экзамена. Осталось ступеней: ${n}.`,upH:"Что нового в курсе",updTag:"обновлено",newTag:"новое",certPick:"Сертификат за уровень",certOk:"Сертификат готов. Сохраните его или поделитесь.",dl:"Сохранить",share:"Поделиться",
  langL:"Язык",redo:"Изменить цель и темп",reset:"Сбросить прогресс",resetSure:"Нажмите ещё раз для сброса",
  disc:"2045 Academy — независимый бесплатный учебный курс. Claude — продукт компании Anthropic. Прогресс хранится только на этом устройстве.",
  ranks:["Подножие","Тропа","Склон","Перевал","Вершина"],
@@ -344,7 +351,7 @@ ru:{nav:["Путь","Промпты","Практика","Профиль"],pr:["�
   goals:[["work","Работа","письма, документы, отчёты"],["biz","Бизнес","клиенты, маркетинг, продажи"],["study","Учёба","разобраться, запомнить, исследовать"],["life","Для себя","быт, планы, идеи"]],
   lvls:[["new","Новичок","ещё не пользовался"],["some","Пробовал","иногда задаю вопросы"],["pro","Уверенно","пользуюсь регулярно"]],
   minsL:[[5,"5 минут","лёгкий темп"],[15,"15 минут","оптимально"],[30,"30 минут","быстрый подъём"]]},
- cert:{t:"СЕРТИФИКАТ",s:"Этот сертификат подтверждает, что",c:(n,l)=>`успешно прошёл(ла) уровень ${n} «${l}» курса 2045 Academy`,d:(q,t)=>`${t} ступеней · тесты: ${q} из ${t} с первой попытки`,sk:"ОСВОЕННЫЕ НАВЫКИ",disc:"Независимый учебный курс. Не является официальной сертификацией Anthropic.",nm:"Участник",date:"Дата",sign:"Команда 2045 Academy",sample:"ОБРАЗЕЦ",steps:"УРОВЕНЬ"},
+ cert:{t:"СЕРТИФИКАТ",s:"Этот сертификат подтверждает, что",c:(n,l)=>`успешно прошёл(ла) уровень ${n} «${l}» курса 2045 Academy`,d:(e,t)=>`${t} ступеней · итоговый экзамен${e?`: ${e.s} из ${e.n}`:""}`,sk:"ОСВОЕННЫЕ НАВЫКИ",disc:"Независимый учебный курс. Не является официальной сертификацией Anthropic.",nm:"Участник",date:"Дата",sign:"Команда 2045 Academy",sample:"ОБРАЗЕЦ",steps:"УРОВЕНЬ"},
  lvlUp:r=>`Новое звание: ${r}!`,badgeGot:b=>`Награда: ${b}`},
 en:{nav:["Path","Prompts","Practice","Profile"],pr:["Builder","Game","Grader"],
  d4:{card:"4 principles of working with AI",sub:"The 4D approach from Anthropic’s AI Fluency course",h:"The 4D principles",intro:"Four skills that don’t go out of date when models and features change. Check yourself against them in any task.",
@@ -375,7 +382,7 @@ en:{nav:["Path","Prompts","Practice","Profile"],pr:["Builder","Game","Grader"],
  fmt:["Free form","List","Table","Step-by-step plan","Short paragraph","Email"],tone:["Neutral","Friendly","Business","Plain language","Strict and critical"],
  bRes:"Your prompt",bEmpty:"Start filling in the fields above — your prompt will appear here.",
  meH:"Profile",meP:"Your progress, badges and certificate.",st:["XP","day streak","steps"],badH:"Badges",certH:"Certificate",
- certLock:(n,l)=>`Complete every step of the “${l}” level to earn its certificate. Remaining: ${n}.`,upH:"What's new in the course",updTag:"updated",newTag:"new",certPick:"Certificate for level",certOk:"Your certificate is ready. Save it or share it.",dl:"Save",share:"Share",
+ certLock:(n,l)=>`The certificate comes after every step of “${l}” and a final exam. Steps remaining: ${n}.`,upH:"What's new in the course",updTag:"updated",newTag:"new",certPick:"Certificate for level",certOk:"Your certificate is ready. Save it or share it.",dl:"Save",share:"Share",
  langL:"Language",redo:"Change goal and pace",reset:"Reset progress",resetSure:"Tap again to reset",
  disc:"2045 Academy is an independent free course. Claude is a product of Anthropic. Progress is stored only on this device.",
  ranks:["Foothill","Trail","Slope","Pass","Summit"],
@@ -384,7 +391,7 @@ en:{nav:["Path","Prompts","Practice","Profile"],pr:["Builder","Game","Grader"],
   goals:[["work","Work","emails, documents, reports"],["biz","Business","clients, marketing, sales"],["study","Study","understand, remember, research"],["life","Personal","home, plans, ideas"]],
   lvls:[["new","Beginner","never used it"],["some","Tried it","ask questions sometimes"],["pro","Confident","use it regularly"]],
   minsL:[[5,"5 minutes","easy pace"],[15,"15 minutes","optimal"],[30,"30 minutes","fast climb"]]},
- cert:{t:"CERTIFICATE",s:"This certifies that",c:(n,l)=>`has successfully completed Level ${n} “${l}” of 2045 Academy`,d:(q,t)=>`${t} steps · quizzes: ${q} of ${t} passed on first try`,sk:"SKILLS ACQUIRED",disc:"Independent course. Not an official Anthropic certification.",nm:"Participant",date:"Date",sign:"2045 Academy Team",sample:"SAMPLE",steps:"LEVEL"},
+ cert:{t:"CERTIFICATE",s:"This certifies that",c:(n,l)=>`has successfully completed Level ${n} “${l}” of 2045 Academy`,d:(e,t)=>`${t} steps · final exam${e?`: ${e.s} of ${e.n}`:""}`,sk:"SKILLS ACQUIRED",disc:"Independent course. Not an official Anthropic certification.",nm:"Participant",date:"Date",sign:"2045 Academy Team",sample:"SAMPLE",steps:"LEVEL"},
  lvlUp:r=>`New rank: ${r}!`,badgeGot:b=>`Badge earned: ${b}`}
 };
 /* steps recommended per goal (0-based) */
@@ -436,7 +443,7 @@ function nextIndex(Lv){const p=S.profile;let order=Lv.steps.map((_,i)=>i);
  return order.find(i=>!S.done.includes(sid(Lv.id,i)))}
 function finishDate(left){const per={5:.5,15:1,30:2}[(S.profile||{}).mins||15];const d=new Date();d.setDate(d.getDate()+Math.ceil(left/per));
  return d.toLocaleDateString(S.lang==="en"?"en-GB":"ru-RU",{day:"numeric",month:"long"})}
-const stepMin=x=>Math.max(8,Math.round((x.theory.length+x.good.length)/90)+x.tasks.length*4);
+const stepMin=x=>Math.max(8,Math.round((x.theory.length+x.good.length+(x.deep?x.deep.join("").length:0))/900)+x.tasks.length*4);
 function dayPick(){const all=[];L().forEach((Lv,li)=>Lv.steps.forEach((x,i)=>all.push({Lv,li,x,i})));
  const done=all.filter(o=>S.done.includes(sid(o.Lv.id,o.i))),pool=done.length?done:all.filter(o=>o.li===0).slice(0,7);
  let hsh=0;for(const ch of today()+(S.profile&&S.profile.goal||""))hsh=(hsh*31+ch.charCodeAt(0))>>>0;return pool[hsh%pool.length]}
@@ -472,7 +479,8 @@ function renderPath(){
    b.onclick=()=>openStep(i);box.appendChild(b)});
   m.appendChild(sec)});
  const nx=nextIndex(Lv);$("#nextBox").hidden=false;$("#nextLbl").textContent=n===0&&p&&p.lvl==="pro"?tt.rec:tt.next;
- if(nx===undefined){$("#nextT").textContent=tt.topDone;$("#pace").textContent="";const nl=L()[lv+1];$("#nextB").hidden=!nl;if(nl){$("#nextB").textContent=(S.lang==="en"?"Level ":"Уровень ")+nl.n+" →";$("#nextB").onclick=()=>{lv++;renderPath();scrollTo(0,0)}}}
+ if(nx===undefined&&!examOf(Lv.id)){$("#nextLbl").textContent=tt.exam.next;$("#nextT").textContent=tt.exam.h;$("#pace").textContent=tt.exam.short(...examSize(Lv));$("#nextB").hidden=false;$("#nextB").textContent=tt.exam.go;$("#nextB").onclick=()=>openExam(Lv)}
+ else if(nx===undefined){$("#nextT").textContent=tt.topDone;$("#pace").textContent="";const nl=L()[lv+1];$("#nextB").hidden=!nl;if(nl){$("#nextB").textContent=(S.lang==="en"?"Level ":"Уровень ")+nl.n+" →";$("#nextB").onclick=()=>{lv++;renderPath();scrollTo(0,0)}}}
  else{$("#nextT").textContent=`${nx+1}. ${Lv.steps[nx].t}`;$("#nextB").hidden=false;$("#nextB").textContent=tt.go;$("#nextB").onclick=()=>openStep(nx);
   $("#pace").textContent=tt.pace(tt.paceN[(p||{}).mins||15],finishDate(tot-n))}
 }
@@ -480,8 +488,8 @@ function renderPath(){
 /* ---------- step sheet ---------- */
 function sheet(html){const s=$("#sheet");s.innerHTML=html;s.hidden=false;$("#veil").hidden=false;s.scrollTop=0;return s}
 function close(){$("#sheet").hidden=true;$("#veil").hidden=true}
-$("#veil").onclick=()=>{if(S.profile)close()};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.profile)close()});
+$("#veil").onclick=()=>{if(S.profile&&!examOn)close()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.profile&&!examOn)close()});
 function copyBtn(btn,text,el){btn.onclick=()=>{const tt=t();(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>{btn.textContent=tt.copied},()=>{const r=document.createRange();r.selectNodeContents(el);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);btn.textContent=tt.sel})}}
 const TK=["theory","example","practice","mistakes","quiz","more"];
 function openStep(i,tab="theory"){
@@ -492,12 +500,12 @@ function openStep(i,tab="theory"){
  <div class="actions">${d?`<button class="btn ghost" data-a="undo">${tt.undo}</button>`:`<button class="btn ok" data-a="done">${tt.doneB}</button>`}${i<Lv.steps.length-1?`<button class="btn ghost" data-a="next">${tt.nextS(i+2)}</button>`:""}</div>`);
  const pane=s.querySelector("#pane");
  let said="";const show=q=>{ttsStop();s.querySelectorAll(".tab").forEach(z=>z.setAttribute("aria-selected",z.dataset.k===q));
-  said=({theory:x.theory,more:x.more,example:tt.weak+". "+x.bad+". "+tt.strong+". "+x.good,practice:x.tasks.join(". ")+". "+x.prompt,mistakes:x.mistakes.join(". "),quiz:x.quiz[0]+" "+x.quiz[1].join(". ")})[q];
-  if(q==="theory"||q==="more")pane.innerHTML=`<p>${esc(q==="theory"?x.theory:x.more)}</p>`;
+  const ord=shuffle(x.quiz[1].map((_,j)=>j));said=({theory:x.theory+(x.deep?" "+tt.deep[0]+". "+x.deep[0]+" "+tt.deep[1]+". "+x.deep[1]:""),more:x.more,example:tt.weak+". "+x.bad+". "+tt.strong+". "+x.good,practice:x.tasks.join(". ")+". "+x.prompt,mistakes:x.mistakes.join(". "),quiz:x.quiz[0]+" "+ord.map(j=>x.quiz[1][j]).join(". ")})[q];
+  if(q==="theory"||q==="more")pane.innerHTML=`<p>${esc(q==="theory"?x.theory:x.more)}</p>`+(q==="theory"&&x.deep?`<div class="deep"><h4>${tt.deep[0]}</h4><p>${esc(x.deep[0])}</p><div class="ex"><h4>${tt.deep[1]}</h4><p>${esc(x.deep[1])}</p></div></div>`:"");
   if(q==="example")pane.innerHTML=`<div class="cmp"><div class="b"><span>${tt.weak}</span><p style="margin:0">${esc(x.bad)}</p></div><div class="g"><span>${tt.strong}</span><p style="margin:0">${esc(x.good)}</p></div></div>`;
   if(q==="practice"){pane.innerHTML=`<ul>${x.tasks.map(z=>`<li>${esc(z)}</li>`).join("")}</ul><div class="prompt" style="margin-top:14px">${esc(x.prompt)}</div><button class="copy">${tt.copy}</button>`;copyBtn(pane.querySelector(".copy"),x.prompt,pane.querySelector(".prompt"));plusPractice(pane,x,k)}
   if(q==="mistakes")pane.innerHTML=`<ul>${x.mistakes.map(z=>`<li>${esc(z)}</li>`).join("")}</ul>`;
-  if(q==="quiz"){const[qq,o,a]=x.quiz;pane.innerHTML=`<p class="q">${esc(qq)}</p>${o.map((z,j)=>`<button class="opt" data-j="${j}">${esc(z)}</button>`).join("")}<p id="res" style="font-weight:600"></p>`;
+  if(q==="quiz"){const[qq,o,a]=x.quiz;pane.innerHTML=`<p class="q">${esc(qq)}</p>${ord.map(j=>`<button class="opt" data-j="${j}">${esc(o[j])}</button>`).join("")}<p id="res" style="font-weight:600"></p>`;
    let tried=false;pane.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;pane.querySelectorAll(".opt").forEach(z=>z.classList.remove("right","wrong"));b.classList.add(j===a?"right":"wrong");
     if(j===a){const first=!tried&&!S.quiz.includes(k);pane.querySelector("#res").textContent=first?tt.right:tt.rightAgain;if(first){S.quiz.push(k);addXP(20)}}else{tried=true;pane.querySelector("#res").textContent=tt.wrong}})}};
  s.querySelectorAll(".tab").forEach(z=>z.onclick=()=>show(z.dataset.k));show(tab);
@@ -597,10 +605,10 @@ function renderMe(){const tt=t(),Ls=L(),d=S.done.filter(x=>x.startsWith("base:")
  $("#stats").innerHTML=[S.xp,streak(),S.done.length].map((n,i)=>`<div class="card"><b>${n}</b><span>${tt.st[i]}</span></div>`).join("");
  const bs=badgeState();$("#badges").innerHTML=tt.badges.map((b,i)=>`<div class="badge ${bs[i]?"on":"off"}"><i>${b[0]}</i><b>${b[1]}</b><br><span style="color:var(--muted)">${b[2]}</span></div>`).join("");
  const lvDone=Lv=>Lv.steps.filter((_,i)=>S.done.includes(sid(Lv.id,i))).length;
- $("#certLv").innerHTML=Ls.map((Lv,i)=>`<button class="lv" aria-pressed="${i===certLv}" data-i="${i}">${Lv.kind==="track"?"★":Lv.n+"."} ${esc(Lv.name)}${lvDone(Lv)>=Lv.steps.length&&Lv.steps.length?" ✓":""}</button>`).join("");
+ $("#certLv").innerHTML=Ls.map((Lv,i)=>`<button class="lv" aria-pressed="${i===certLv}" data-i="${i}">${Lv.kind==="track"?"★":Lv.n+"."} ${esc(Lv.name)}${lvDone(Lv)>=Lv.steps.length&&Lv.steps.length&&examOf(Lv.id)?" ✓":""}</button>`).join("");
  $$("#certLv .lv").forEach(b=>b.onclick=()=>{certLv=+b.dataset.i;renderMe()});
- const Lv=Ls[certLv],dn=lvDone(Lv),tot=Lv.steps.length,ok=tot>0&&dn>=tot;
- renderFolio();drawCert(ok,Lv);$("#certNote").textContent=ok?tt.certOk:tt.certLock(tot-dn,Lv.name);$("#certDl").textContent=tt.dl;$("#certSh").textContent=tt.share;
+ const Lv=Ls[certLv],dn=lvDone(Lv),tot=Lv.steps.length,all=tot>0&&dn>=tot,ok=all&&!!examOf(Lv.id);
+ renderFolio();drawCert(ok,Lv);$("#certNote").textContent=ok?tt.certOk:all?tt.exam.need(...examSize(Lv)):tt.certLock(tot-dn,Lv.name);$("#certEx").hidden=!all||ok;$("#certEx").textContent=tt.exam.go;$("#certEx").onclick=()=>openExam(Lv);$("#certDl").textContent=tt.dl;$("#certSh").textContent=tt.share;
  $("#certDl").disabled=$("#certSh").disabled=!ok;$("#certSh").hidden=!navigator.share;
  const cd=S.certDates&&S.certDates[Lv.id]?new Date(S.certDates[Lv.id]):new Date();
  $("#certLi").textContent=tt.li;$("#certLi").hidden=!ok;
@@ -609,7 +617,7 @@ function renderMe(){const tt=t(),Ls=L(),d=S.done.filter(x=>x.startsWith("base:")
  $("#upH").textContent=tt.upH;const U=(window.UPDATES||[]).slice(0,6);
  $("#upList").innerHTML=U.map(u=>`<div><div style="font-size:13px;color:var(--muted)">${new Date(u.date).toLocaleDateString(S.lang==="en"?"en-GB":"ru-RU",{day:"numeric",month:"long",year:"numeric"})}</div><div>${esc(u[S.lang]||u.ru)}</div></div>`).join("");
  $("#langL").textContent=tt.langL;$$("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang));
- $("#redo").textContent=tt.redo;$("#reset").textContent=tt.reset;$("#disc").textContent=tt.disc}
+ $("#redo").textContent=tt.redo;$("#reset").textContent=tt.reset;$("#disc").textContent=tt.disc;$("#wipe").textContent=tt.wipe;$("#lgP").textContent=tt.lg[0];$("#lgT").textContent=tt.lg[1]}
 async function drawCert(ok,Lv){const c=$("#cert"),x=c.getContext("2d"),tt=t().cert,W=1200,H=840,GOLD="#F2B83D",GOLD2="#C98A12";
  try{await Promise.all(["700 40px Unbounded","500 20px Unbounded","400 20px 'Golos Text'","600 20px 'Golos Text'","90px 'Great Vibes'","90px 'Marck Script'"].map(f=>document.fonts.load(f)))}catch(e){}
  const name=(S.profile&&S.profile.name)||tt.nm;
@@ -639,7 +647,7 @@ async function drawCert(ok,Lv){const c=$("#cert"),x=c.getContext("2d"),tt=t().ce
  const ng=x.createLinearGradient(0,240,0,320);ng.addColorStop(0,"#FFFFFF");ng.addColorStop(1,"#DCE1FF");x.fillStyle=ng;x.fillText(name,W/2,312);
  x.strokeStyle="rgba(242,184,61,.7)";x.lineWidth=1.5;x.beginPath();x.moveTo(W/2-320,334);x.lineTo(W/2+320,334);x.stroke();
  x.fillStyle="#FFFFFF";x.font="600 25px 'Golos Text', sans-serif";x.fillText(Lv.kind==="track"?t().trk.c(Lv.name):tt.c(Lv.n,Lv.name),W/2,380);
- x.fillStyle="#AEB6E0";x.font="400 20px 'Golos Text', sans-serif";x.fillText(tt.d(Math.min(Lv.steps.length,S.quiz.filter(k=>k.startsWith(Lv.id+":")).length),Lv.steps.length),W/2,414);
+ x.fillStyle="#AEB6E0";x.font="400 20px 'Golos Text', sans-serif";x.fillText(tt.d(examOf(Lv.id),Lv.steps.length),W/2,414);
  // skills
  x.fillStyle=GOLD;x.font="500 13px Unbounded, sans-serif";x.letterSpacing="4px";x.fillText(tt.sk,W/2,462);x.letterSpacing="0px";
  x.font="600 17px 'Golos Text', sans-serif";const pads=30,gap=12,rows=[(Lv.skills||[]).slice(0,3),(Lv.skills||[]).slice(3)];
@@ -674,7 +682,10 @@ $("#certSh").onclick=async()=>{try{const b=await certBlob(),f=new File([b],"2045
 $$("#langSeg button").forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;save();applyLang();renderMe()});
 $("#redo").onclick=()=>onboarding();
 let armed=false;$("#reset").onclick=e=>{if(!armed){armed=true;e.target.textContent=t().resetSure;setTimeout(()=>{armed=false;e.target.textContent=t().reset},3000)}
- else{S={...S,done:[],quiz:[],days:[],xp:0,built:false,badges:[],spot:[],game:[],certDates:{}};save();armed=false;chips();renderMe()}};
+ else{S={...S,done:[],quiz:[],days:[],xp:0,built:false,badges:[],spot:[],game:[],certDates:{},exam:{}};save();armed=false;chips();renderMe()}};
+
+let wiping=false;$("#wipe").onclick=e=>{if(!wiping){wiping=true;e.target.textContent=t().wipeSure;setTimeout(()=>{wiping=false;e.target.textContent=t().wipe},4000)}
+ else{try{["skillhill_v2","skillhill_done","skillhill_inst_x"].forEach(k=>localStorage.removeItem(k))}catch(_){}location.replace(location.pathname)}};
 
 /* онбординг (опросник и план) — в plus.js */
 /* ---------- install ---------- */
@@ -701,6 +712,7 @@ function applyLang(){renderInstall();document.documentElement.lang=S.lang;$$("na
  ({path:renderPath,lib:renderLib,build:renderPractice,me:renderMe})[view]()}
 /* запуск приложения — в конце plus.js */
 </script>
+<script src="exam.js"></script>
 <script src="plus.js"></script>
 <script>if(IMPORTED)setTimeout(()=>toast(S.lang==="en"?"Your progress has been moved to the new address ✓":"Ваш прогресс перенесён на новый адрес ✓"),900)</script>
 </body>

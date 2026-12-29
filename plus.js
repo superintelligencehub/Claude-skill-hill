@@ -28,7 +28,7 @@ T.ru.px={
   rows:["Темп","Старт","Специализация","Ваш проект"],start:["С первой ступени","С первой ступени","Со второго раздела — «Материалы»"],noTrack:"общий путь",noProj:"добавите позже",
   note:"График показывает срок при вашем темпе. Результат зависит от практики.",
   get:"Что вы получите",free:"Курс бесплатный. Прогресс хранится только на вашем устройстве.",go:"Начать подъём",
-  cards:n=>[[n,"ступеней","5 уровней и 3 специализации"],["✎","Свой проект","готовый результат к финишу"],["↗","Настоящий Claude","практика не в имитации"],["?!","Две игры","«Собери промпт» и «Поймай ошибку»"],["QR","Сертификат","со страницей подтверждения"],["♪","Озвучка","уроки можно слушать"]]},
+  cards:n=>[[n,"ступеней","5 уровней и 3 специализации"],["✎","Свой проект","готовый результат к финишу"],["↗","Настоящий Claude","практика не в имитации"],["?!","Две игры","«Собери промпт» и «Поймай ошибку»"],["QR","Сертификат","после итогового экзамена"],["♪","Озвучка","уроки можно слушать"]]},
  proj:{h:"Мой проект",none:"Выберите свою задачу — и курс будет вести вас к готовому результату.",add:"Добавить проект",edit:"Изменить",save:"Сохранить",
   works:(k,n)=>`Работ в портфолио: ${k} · этапов: ${n} из 5`,stages:["Идея","Материалы","Первая версия","Автоматизация","Готово"],
   line:p=>`Мой проект: «${p}». Отвечай применительно к нему.`,forProj:"Запрос под ваш проект",
@@ -39,7 +39,7 @@ T.ru.px={
   note:"По ссылке и QR-коду на сертификате открывается страница с вашим именем, пройденными уровнями и списком работ."},
  spot:{tab:"Поймай ошибку",h:"Поймай ошибку",p:"В ответе спрятана одна ошибка. Найдите предложение с ней. Так тренируется принцип «Различение».",round:(i,n)=>`Раунд ${i} из ${n}`,asked:"Вопрос",answer:"Ответ (учебный пример с одной ошибкой)",
   right:"Верно! +20 XP",rightAgain:"Верно!",wrong:"Здесь всё в порядке. Ищите дальше.",why:"В чём ошибка",tip:"Как проверять",next:"Следующий раунд",done:n=>`Найдено ошибок: ${n}`},
- proof:{eb:"Подтверждение сертификата",h:n=>n||"Участник",sub:"Пройденные уровни курса 2045 Academy",lv:(q,t)=>`${t} ступеней · тесты с первой попытки: ${q}`,proj:"Проект",works:"Работы, сохранённые в портфолио",noLv:"Пройденных уровней пока нет.",
+ proof:{eb:"Подтверждение сертификата",h:n=>n||"Участник",sub:"Пройденные уровни курса 2045 Academy",lv:(t,e)=>`${t} ступеней · ${e?`итоговый экзамен: ${e[0]} из ${e[1]}`:"без экзамена (старая версия курса)"}`,proj:"Проект",works:"Работы, сохранённые в портфолио",noLv:"Пройденных уровней пока нет.",
   note:"Страница собрана из данных на устройстве участника. 2045 Academy — независимый учебный курс, не официальная сертификация Anthropic.",go:"Открыть курс",bad:"Ссылка повреждена или неполная."},
  scan:"ПРОВЕРИТЬ"
 };
@@ -68,7 +68,7 @@ T.en.px={
   rows:["Pace","Start","Track","Your project"],start:["From step one","From step one","From section two, “Materials”"],noTrack:"general path",noProj:"add it later",
   note:"The chart shows the timeline at your pace. Results depend on practice.",
   get:"What you get",free:"The course is free. Progress is stored only on your device.",go:"Start climbing",
-  cards:n=>[[n,"steps","5 levels and 3 tracks"],["✎","Your own project","a finished result by the end"],["↗","The real Claude","practice, not a simulation"],["?!","Two games","“Build the prompt” and “Spot the error”"],["QR","Certificate","with a verification page"],["♪","Audio","listen to the lessons"]]},
+  cards:n=>[[n,"steps","5 levels and 3 tracks"],["✎","Your own project","a finished result by the end"],["↗","The real Claude","practice, not a simulation"],["?!","Two games","“Build the prompt” and “Spot the error”"],["QR","Certificate","after a final exam"],["♪","Audio","listen to the lessons"]]},
  proj:{h:"My project",none:"Pick a task of your own and the course will lead you to a finished result.",add:"Add a project",edit:"Edit",save:"Save",
   works:(k,n)=>`Portfolio items: ${k} · stages: ${n} of 5`,stages:["Idea","Materials","First version","Automation","Done"],
   line:p=>`My project: “${p}”. Answer with it in mind.`,forProj:"Prompt for your project",
@@ -79,7 +79,7 @@ T.en.px={
   note:"The link and the QR code on your certificate open a page with your name, completed levels and list of works."},
  spot:{tab:"Spot the error",h:"Spot the error",p:"One error is hidden in the answer. Find the sentence that contains it. This trains the “Discernment” principle.",round:(i,n)=>`Round ${i} of ${n}`,asked:"Question",answer:"Answer (a teaching example with one error)",
   right:"Correct! +20 XP",rightAgain:"Correct!",wrong:"This one is fine. Keep looking.",why:"What’s wrong",tip:"How to check",next:"Next round",done:n=>`Errors found: ${n}`},
- proof:{eb:"Certificate verification",h:n=>n||"Participant",sub:"Completed levels of 2045 Academy",lv:(q,t)=>`${t} steps · quizzes passed first try: ${q}`,proj:"Project",works:"Works saved to the portfolio",noLv:"No completed levels yet.",
+ proof:{eb:"Certificate verification",h:n=>n||"Participant",sub:"Completed levels of 2045 Academy",lv:(t,e)=>`${t} steps · ${e?`final exam: ${e[0]} of ${e[1]}`:"no exam (older version of the course)"}`,proj:"Project",works:"Works saved to the portfolio",noLv:"No completed levels yet.",
   note:"This page is built from data on the participant’s device. 2045 Academy is an independent course, not an official Anthropic certification.",go:"Open the course",bad:"The link is damaged or incomplete."},
  scan:"VERIFY"
 };
@@ -177,14 +177,14 @@ function onboarding(){if(!S.profile&&!S.langPicked){pickLang(onboarding);return}
     <p style="margin:0;font-size:12.5px;color:var(--muted)">${pl.note}</p></div>
    <div class="eyebrow" style="margin:18px 0 8px">${pl.get}</div>
    <div class="gets">${pl.cards(total).map(([a,b,c])=>`<div><i>${a}</i><b>${b}</b><span>${c}</span></div>`).join("")}</div>
-   <p style="margin:14px 0 0;font-weight:600">${pl.free}</p>
+   <p style="margin:14px 0 0;font-weight:600">${pl.free}</p><div class="legal" style="margin-top:8px"><a href="privacy.html" target="_blank">${t().lg[0]}</a><a href="terms.html" target="_blank">${t().lg[1]}</a></div>
    <div class="actions"><button class="btn ghost" id="obBack">${P.back}</button><button class="btn ok" id="obGo">${pl.go}</button></div>`);
   $("#obBack").onclick=()=>{i=order.length-1;show()};
   $("#obGo").onclick=()=>{S.profile=st;save();close();lv=0;go("path")}}
  show()}
 
 /* ---------- тест уровня ---------- */
-function placement(done,cancel){const P=px(),Q=P.test.qs;let i=0,score=0;
+function placement(done,cancel){const P=px(),Q=P.test.qs.map(([q,o,a])=>{const r=shuffle(o.map((_,j)=>j));return [q,r.map(j=>o[j]),r.indexOf(a)]});let i=0,score=0;
  function ask(){const [q,o,a]=Q[i];
   const s=sheet(`<div class="hd"><span class="eyebrow">${P.test.h} · ${P.test.of(i+1,Q.length)}</span><button class="x">×</button></div><div class="meter" style="margin:8px 0 18px"><i style="width:${i/Q.length*100}%;background:var(--accent)"></i></div>
    <p class="q" style="font-size:18px">${esc(q)}</p>${o.map((z,j)=>`<button class="opt" data-j="${j}">${esc(z)}</button>`).join("")}`);
@@ -222,20 +222,20 @@ const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").
 // Компактный формат данных в ссылке: имя ␟ уровни (id:ГГММДД:тесты,…) ␟ проект ␟ работы (id:1.4.9;id2:2) ␟ всего работ
 const SEP="\x1f";
 function proofData(mode){const Ls=L(),c=[];S.certDates=S.certDates||{};
- Ls.forEach(Lv=>{const n=Lv.steps.length;if(n&&Lv.steps.every((_,i)=>S.done.includes(sid(Lv.id,i))))
-  c.push(Lv.id+":"+(S.certDates[Lv.id]||new Date().toISOString()).slice(2,10).replace(/-/g,"")+":"+Math.min(n,S.quiz.filter(k=>k.startsWith(Lv.id+":")).length))});
+ Ls.forEach(Lv=>{const n=Lv.steps.length;const e=examOf(Lv.id);if(e&&n&&Lv.steps.every((_,i)=>S.done.includes(sid(Lv.id,i))))
+  c.push(Lv.id+":"+(S.certDates[Lv.id]||new Date().toISOString()).slice(2,10).replace(/-/g,"")+":"+Math.min(n,S.quiz.filter(k=>k.startsWith(Lv.id+":")).length)+":"+e.s+"-"+e.n)});
  const all=workList(),p=S.profile||{},lim=mode===0?all.length:mode===1?6:0,g={};
  all.slice(0,lim).forEach(o=>(g[o.Lv.id]=g[o.Lv.id]||[]).push(o.i));
  return [(p.name||"").slice(0,40),c.join(","),mode<3?(p.project||"").slice(0,mode===0?80:40):"",Object.keys(g).map(id=>id+":"+g[id].join(".")).join(";"),all.length].join(SEP)}
 function proofLink(mode){return SITE+"#c="+b64e(proofData(mode||0))}
 function proofParse(h){const f=b64d(h).split(SEP);if(f.length<5)return null;
- return {n:f[0],c:f[1]?f[1].split(",").map(z=>{const [id,d,q]=z.split(":");return [id,"20"+d.slice(0,2)+"-"+d.slice(2,4)+"-"+d.slice(4,6),+q]}):[],p:f[2],
+ return {n:f[0],c:f[1]?f[1].split(",").map(z=>{const [id,d,q,e]=z.split(":");return [id,"20"+d.slice(0,2)+"-"+d.slice(2,4)+"-"+d.slice(4,6),/^\d+-\d+$/.test(e||"")?e.split("-").map(Number):null]}):[],p:f[2],
   w:f[3]?f[3].split(";").flatMap(z=>{const [id,l]=z.split(":");return l.split(".").map(i=>id+":"+i)}):[],x:+f[4]||0}}
 function showProof(){const P=px().proof;let d=null;try{d=proofParse(location.hash.slice(3))}catch(e){}
  const Ls=L(),fmt=x=>new Date(x).toLocaleDateString(S.lang==="en"?"en-GB":"ru-RU",{day:"numeric",month:"long",year:"numeric"});
  const done=()=>{history.replaceState(null,"",location.pathname);close();if(!S.profile)onboarding()};
  if(!d||typeof d!=="object"){const s=sheet(`<div class="hd"><span class="eyebrow">${P.eb}</span><button class="x">×</button></div><p>${P.bad}</p><div class="actions"><button class="btn" id="prGo">${P.go}</button></div>`);s.querySelector(".x").onclick=done;$("#prGo").onclick=done;return}
- const lvls=(Array.isArray(d.c)?d.c:[]).map(([id,dt,q])=>{const Lv=Ls.find(x=>x.id===id);return Lv?`<div class="card" style="padding:12px 14px"><b>${Lv.kind==="track"?"★":Lv.n+"."} ${esc(Lv.name)}</b><div style="font-size:14px;color:var(--muted)">${esc(fmt(dt))} · ${P.lv(+q||0,Lv.steps.length)}</div><div style="font-size:14px;margin-top:4px">${(Lv.skills||[]).map(esc).join(" · ")}</div></div>`:""}).join("");
+ const lvls=(Array.isArray(d.c)?d.c:[]).map(([id,dt,ex])=>{const Lv=Ls.find(x=>x.id===id);return Lv?`<div class="card" style="padding:12px 14px"><b>${Lv.kind==="track"?"★":Lv.n+"."} ${esc(Lv.name)}</b><div style="font-size:14px;color:var(--muted)">${esc(fmt(dt))} · ${P.lv(Lv.steps.length,ex)}</div><div style="font-size:14px;margin-top:4px">${(Lv.skills||[]).map(esc).join(" · ")}</div></div>`:""}).join("");
  const works=(Array.isArray(d.w)?d.w:[]).map(k=>{const [id,i]=String(k).split(":"),Lv=Ls.find(x=>x.id===id),x=Lv&&Lv.steps[+i];return x?`<li>${esc(x.t)} <span style="color:var(--muted)">· ${esc(Lv.name)}</span></li>`:""}).join("");
  const more=(+d.x||0)-(Array.isArray(d.w)?d.w.length:0);
  const s=sheet(`<div class="hd"><span class="eyebrow">${P.eb}</span><button class="x">×</button></div><h3>${esc(P.h(d.n))}</h3><p class="lead" style="margin:-4px 0 14px">${P.sub}</p>
