@@ -3,7 +3,7 @@
 /* Тестовая версия: все данные лежат только на этом телефоне (localStorage + IndexedDB). */
 var MIN = 6e4, H = 36e5, DAY = 864e5, TOL = 10, KEY = "elite.v1";
 /* Люди: руководитель меняет имена и PIN в настройках; в работах хранится id, поэтому новое имя видно везде */
-var USERS0 = [{ id: "u1", n: "Ritvars", p: "1111" }, { id: "u2", n: "Maksims", p: "2222" }, { id: "u3", n: "Lenards", p: "3333" }, { id: "u4", n: "Vlads", p: "4444" }, { id: "u5", n: "Karīna", p: "5555" }, { id: "u6", n: "Dāvids", p: "6666" }, { id: "u0", n: "Jānis", p: "0000", boss: 1 }];
+var USERS0 = [{ id: "u3", n: "Linards", p: "3333" }, { id: "u4", n: "Vlads", p: "4444" }, { id: "u1", n: "Ritvars", p: "1111" }, { id: "u7", n: "Marks", p: "7777" }, { id: "u6", n: "Dāvis", p: "6666" }, { id: "u5", n: "Karīna", p: "5555" }, { id: "u2", n: "Maksims", p: "2222" }, { id: "u0", n: "Jānis", p: "0000", boss: 1 }];
 var SERVICES = ["wash", "polish", "interior", "ceramic", "repair", "engine"];
 var PRESETS = [{ id: "pre", h: 12, s: ["wash", "polish", "interior", "engine"] }, { id: "pol", h: 8, s: ["wash", "polish"] }, { id: "int", h: 6, s: ["interior"] }, { id: "cer", h: 10, s: ["wash", "ceramic"] }];
 var R_EXT = ["dirt", "scratch", "client", "hidden", "mats", "other"];
@@ -131,10 +131,20 @@ function seed() {
       ext: x[8] ? [{ id: uid(), min: x[8][0], why: x[8][1], note: "", by: x[3], at: end - 90 * MIN, ph: [], st: "ok", dBy: B0, dAt: end - 80 * MIN }] : [] });
     j.steps.forEach(function (s) { s.by = x[3]; s.at = end; }); jobs.push(j);
   });
-  return { users: JSON.parse(JSON.stringify(USERS0)), jobs: jobs, notes: [{ id: uid(), to: [B0], k: "n_ask", a: { ext: 60, who: "u5", why: "dirt" }, job: B.id, at: m(12), read: [] }] };
+  return { v: 2, users: JSON.parse(JSON.stringify(USERS0)), jobs: jobs, notes: [{ id: uid(), to: [B0], k: "n_ask", a: { ext: 60, who: "u5", why: "dirt" }, job: B.id, at: m(12), read: [] }] };
 }
 function save() { if (!ls(KEY, JSON.stringify(S.D))) toast(T("full")); }
-function load() { try { var d = JSON.parse(ls(KEY) || "null"); if (d && d.jobs && d.notes && d.users) return d; } catch (e) {} return null; }
+/* на телефонах, где приложение уже открывали: новый список команды, свои правки не трогаем */
+function upgrade(d) {
+  if (d.v >= 2) return d;
+  var old = { u3: "Lenards", u6: "Dāvids" }, by = {}, has = function (n) { return d.users.some(function (u) { return !u.off && u.n.toLowerCase() === n.toLowerCase(); }); };
+  d.users.forEach(function (u) { by[u.id] = u; });
+  var out = [];
+  USERS0.forEach(function (u) { var x = by[u.id]; if (x) { if (old[u.id] === x.n && !has(u.n)) x.n = u.n; out.push(x); } else if (!has(u.n)) out.push({ id: u.id, n: u.n, p: u.p }); });
+  d.users.forEach(function (u) { if (out.indexOf(u) < 0) out.splice(out.length - 1, 0, u); });
+  d.users = out; d.v = 2; return d;
+}
+function load() { try { var d = JSON.parse(ls(KEY) || "null"); if (d && d.jobs && d.notes && d.users) return upgrade(d); } catch (e) {} return null; }
 function job(id) { return S.D.jobs.filter(function (j) { return j.id === id; })[0]; }
 function boss() { var u = S.D && user(S.me); return !!(u && u.boss); }
 function can(j) { return boss() || j.who.indexOf(S.me) >= 0; }
@@ -542,7 +552,7 @@ if ("serviceWorker" in navigator) {
 }
 var sl = ls("elite.lang"); if (LANG[sl]) lang = sl;
 openDb().then(function () {
-  S.D = load(); if (!S.D) { S.D = seed(); save(); }
+  S.D = load(); if (!S.D) S.D = seed(); save();
   var me = ls("elite.me"); if (me && user(me) && !user(me).off) S.me = me;
   render(); watch();
   var q = new URLSearchParams(location.search).get("job"); if (q) { history.replaceState(null, "", "./"); if (S.me && job(q)) oDet(q); }
